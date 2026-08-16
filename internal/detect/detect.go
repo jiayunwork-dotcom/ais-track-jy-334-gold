@@ -17,8 +17,6 @@ type Anomaly struct {
 	Detail string
 }
 
-var anomScratch []Anomaly
-
 // Anomalies inspects a single vessel's track and returns detected anomalies.
 //
 //   - speeding: one Anomaly per record whose SOG exceeds maxSOG.
@@ -30,7 +28,7 @@ func Anomalies(track []parse.Record, maxSOG float64, port []geo.LatLon) []Anomal
 	if len(track) == 0 {
 		return nil
 	}
-	anomalies := anomScratch[:0]
+	anomalies := make([]Anomaly, 0, len(track)+1)
 
 	for _, r := range track {
 		if r.SOG > maxSOG {
@@ -58,7 +56,6 @@ func Anomalies(track []parse.Record, maxSOG float64, port []geo.LatLon) []Anomal
 			consec = 0
 		}
 	}
-	anomScratch = anomalies
 	return anomalies
 }
 
